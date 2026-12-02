@@ -15,7 +15,7 @@ The full plan, hypotheses and checkpoint schedule are in [PROJECT_PLAN.md](PROJE
 | 3. Attack evaluation + locked deceptive-explanation threshold | Done |
 | 4. Attack, explain, compare pipeline on a 1,000-image subset | Done |
 | 5. Full-scale results, analysis and first-draft interpretation | Done |
-| 6. Final polish, conclusions, video | Not started |
+| 6. Final polish, conclusions, final report and slides | Done (`reports/final_report.pdf`, `reports/final_presentation.pptx`) |
 
 ## Setup
 
@@ -40,6 +40,7 @@ python -m src.calibration --device mps              # noise-floor SSIM + locked 
 python -m src.attacks --device mps                  # six attack configurations -> results/tables/attack_results.csv
 python -m src.pipeline --subset-size 9000 --device mps   # attack, explain, compare (use 1000 for a quick subset) -> results/tables/, results/gallery/
 python -m src.analyze --n 9000                      # tables with intervals, hypothesis tests, charts -> results/tables/, results/charts/
+python -m src.deceptive_gallery --device mps        # regenerates the attacked images, checks them against the saved results, draws the galleries (about 10 minutes)
 ```
 
 `--device` can be `cuda`, `mps` or `cpu`. The checkpoint (`results/checkpoints/resnet18_cifar10.pt`, ~45 MB) is not committed; train it with the first command.
@@ -122,6 +123,10 @@ What the data show (this controlled setting only):
 - IoU and correlation order the six configurations the same way SSIM does.
 - **Exploratory, found after seeing the results (not a pre-set test):** truck<->automobile confusions are 12.8% of all successful attacks but 11 of the 13 deceptive cases. The deceptive rate is 0.188% within those confusions versus 0.005% for all other attacks (intervals do not overlap). A plausible reading is that explanations for two visually similar classes naturally highlight the same object region, so a similar heatmap may say little about the attack itself. This rests on 13 cases and was not tested in advance.
 
+**Deceptive-case galleries and a perturbation-size check** (`python -m src.deceptive_gallery`). The pipeline does not store its 45,779 attacked images, so this script regenerates all six attack configurations with the same seed and refuses to draw anything unless the regenerated attacks reproduce the saved results. They did: for every configuration the same images were attacked with the same predictions, and the SSIM of every drawn image matched the saved value (record in `results/tables/regeneration_check_n9000.json`). Outputs: `results/gallery/deceptive_cases_part1_n9000.png` and `..._part2_n9000.png` (all 10 distinct deceptive images), `results/gallery/least_similar_n9000.png` (the six distinct images with the least similar attacked explanation), and `results/tables/perturbation_size_n9000.csv`.
+
+The perturbation-size table is a post-hoc diagnostic (not a similarity metric) that tests a guess made when reporting the main results, that PGD explanations stay more similar because PGD changes the image less. FGSM moves 97% to 99% of the pixel values by the full epsilon (mean L2 norm 0.55, 1.65, 2.74). PGD moves 68%, 44% and 33% (L2 0.49, 1.30, 2.01, which is 89%, 79% and 73% of FGSM's). The direction fits the guess, but it is not a full explanation: PGD's perturbation grows about 4-fold from epsilon 0.01 to 0.05 while its explanation similarity does not fall, so perturbation size alone cannot account for the PGD pattern. Cause and effect was not tested.
+
 ## Limitations
 
 - Heatmap similarity is not human-perceived plausibility and not explanation faithfulness. "Deceptive" is defined only by the SSIM threshold above.
@@ -131,6 +136,8 @@ What the data show (this controlled setting only):
 - The checkpoint epoch was selected by test accuracy on the same test set that supplies the calibration and evaluation images, so the reported test accuracy is slightly optimistic.
 - The threshold depends on the chosen noise model (random sign noise at 0.01).
 - Each configuration was run with a single attack seed (PGD uses a random start), so run-to-run variation from the seed is not measured. The intervals above reflect sampling over images only.
+- The attacks (FGSM, PGD) maximize classification loss only and never try to keep the explanation unchanged, so the deceptive rate measures accidental preservation. It is not an upper bound on what an attacker who also targeted the explanation could achieve.
+- Each attacked explanation is compared with the explanation of its own clean original, which a deployed system would not have. The results therefore do not show how well a real explanation-based detector would work.
 - The same images are re-used across the six configurations, so results across configurations are not independent samples (the paired tests account for this by comparing the same images).
 - The explained class for an attacked image is the model's (wrong) top-1 prediction. Heatmaps for the original class under attack were not examined. A different noise model would give a different threshold.
 
@@ -145,6 +152,7 @@ src/calibration.py    held-out split, noise-floor distribution, locked threshold
 src/attacks.py        FGSM/PGD evaluation
 src/pipeline.py       attack -> explain -> compare, deceptive flag against the locked threshold
 src/analyze.py        per-configuration statistics, hypothesis tests, charts
+src/deceptive_gallery.py  regenerates attacked images (verified against saved results), draws galleries, measures perturbation size
 results/              logs, charts, gallery, calibration, tables (checkpoint weights are not committed)
-reports/              progress reports
+reports/              progress reports, final_report, final_presentation
 ```

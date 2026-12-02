@@ -1,0 +1,67 @@
+{
+  "attack_seed": 0,
+  "checkpoint_epoch": 28,
+  "ssim_tolerance": 0.001,
+  "configurations": [
+    {
+      "attack": "FGSM",
+      "epsilon": 0.01,
+      "saved_successful_attacks": 6362,
+      "regenerated_successful_attacks": 6362,
+      "same_images_attacked": true,
+      "same_attacked_predictions": true,
+      "images_drawn_or_checked": 0,
+      "max_abs_ssim_difference": null
+    },
+    {
+      "attack": "FGSM",
+      "epsilon": 0.03,
+      "saved_successful_attacks": 7479,
+      "regenerated_successful_attacks": 7479,
+      "same_images_attacked": true,
+      "same_attacked_predictions": true,
+      "images_drawn_or_checked": 1,
+      "max_abs_ssim_difference": 0.0
+    },
+    {
+      "attack": "FGSM",
+      "epsilon": 0.05,
+      "saved_successful_attacks": 7531,
+      "regenerated_successful_attacks": 7531,
+      "same_images_attacked": true,
+      "same_attacked_predictions": true,
+      "images_drawn_or_checked": 6,
+      "max_abs_ssim_difference": 1.1102230246251565e-16
+    },
+    {
+      "attack": "PGD",
+      "epsilon": 0.01,
+      "saved_successful_attacks": 8011,
+      "regenerated_successful_attacks": 8011,
+      "same_images_attacked": true,
+      "same_attacked_predictions": true,
+      "images_drawn_or_checked": 4,
+      "max_abs_ssim_difference": 1.1102230246251565e-16
+    },
+    {
+      "attack": "PGD",
+      "epsilon": 0.03,
+      "saved_successful_attacks": 8198,
+      "regenerated_successful_attacks": 8198,
+      "same_images_attacked": true,
+      "same_attacked_predictions": true,
+      "images_drawn_or_checked": 2,
+      "max_abs_ssim_difference": 0.0
+    },
+    {
+      "attack": "PGD",
+      "epsilon": 0.05,
+      "saved_successful_attacks": 8198,
+      "regenerated_successful_attacks": 8198,
+      "same_images_attacked": true,
+      "same_attacked_predictions": true,
+      "images_drawn_or_checked": 3,
+      "max_abs_ssim_difference": 1.1102230246251565e-16
+    }
+  ]
+}
